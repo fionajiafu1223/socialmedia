@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>我的人生剧本</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;}
+body{
+  font-family:'Noto Serif SC',serif;
+  height:100dvh;position:fixed;inset:0;
+  background:linear-gradient(180deg,#f3f6e2 0%,#e7eeca 25%,#d2deb2 55%,#a1ba76 80%,#688a41 100%);
+  color:#22460f;
+  display:flex;flex-direction:column;
+}
+
+.back-garden{position:fixed;top:calc(env(safe-area-inset-top,44px) + 12px);left:16px;z-index:9999;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.6);border:1px solid rgba(104,138,65,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#22460f;}
+.back-garden svg{width:20px;height:20px;}
+
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity 0.4s;}
+.screen.active{opacity:1;pointer-events:auto;}
+
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:0 1.5rem;}
+.cover-icon{font-size:64px;margin-bottom:1.2rem;filter:drop-shadow(0 4px 12px rgba(104,138,65,0.3));}
+.cover-title{font-family:'Ma Shan Zheng',serif;font-size:34px;color:#688a41;letter-spacing:6px;margin-bottom:1rem;}
+.cover-sub{font-size:13px;color:#688a41;letter-spacing:2px;line-height:2;margin-bottom:2.5rem;}
+.btn{padding:0.9rem;border-radius:14px;border:none;cursor:pointer;font-family:'Noto Serif SC',serif;font-size:15px;letter-spacing:2px;transition:transform 0.1s;}
+.btn:active{transform:scale(0.98);}
+.btn-start{width:100%;background:linear-gradient(135deg,#688a41,#436b29);color:#fbfbf6;font-weight:600;padding:1rem;font-size:16px;}
+.btn-secondary{width:100%;background:rgba(255,255,255,0.55);color:#22460f;border:1.5px solid rgba(104,138,65,0.35);padding:1rem;font-size:15px;margin-bottom:0.6rem;}
+
+.hub-head{padding:calc(env(safe-area-inset-top,44px) + 1.2rem) 1.4rem 0.3rem;text-align:center;flex-shrink:0;}
+.hub-title{font-family:'Ma Shan Zheng',serif;font-size:26px;color:#22460f;letter-spacing:4px;}
+.hub-sub{font-size:12px;color:#688a41;letter-spacing:1px;margin-top:4px;line-height:1.6;}
+.hub-body{flex:1;overflow-y:auto;padding:1rem 1.4rem 1rem;}
+.section-label{font-size:11px;color:#688a41;letter-spacing:2px;margin:1.2rem 0 0.6rem;}
+.section-label:first-child{margin-top:0;}
+
+.hero-card{background:linear-gradient(135deg,rgba(104,138,65,0.28),rgba(255,255,255,0.72));border:1.5px solid rgba(104,138,65,0.5);border-radius:16px;padding:1.1rem 1.2rem;margin-bottom:8px;cursor:pointer;transition:transform 0.15s;display:flex;align-items:center;gap:14px;}
+.hero-card:active{transform:scale(0.98);}
+.hero-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#436b29,#688a41);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex-shrink:0;font-weight:600;}
+.hero-info{flex:1;min-width:0;}
+.hero-name{font-size:17px;color:#22460f;font-weight:600;}
+.hero-name.empty{color:#688a41;font-weight:400;}
+.hero-progress{font-size:11px;color:#436b29;margin-top:3px;}
+.hero-arrow{color:#688a41;font-size:18px;flex-shrink:0;}
+
+.scene-card{background:rgba(255,255,255,0.72);border:1px solid rgba(104,138,65,0.35);border-radius:14px;padding:1rem 1.1rem;margin-bottom:12px;cursor:pointer;transition:transform 0.15s;}
+.scene-card:active{transform:scale(0.98);}
+.scene-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.scene-card-name{font-size:16px;color:#22460f;font-weight:600;}
+.scene-card-count{font-size:11px;color:#688a41;background:rgba(104,138,65,0.15);padding:2px 8px;border-radius:8px;}
+.scene-card-preview{font-size:12px;color:#688a41;line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.scene-card-del{float:right;color:#688a41;font-size:16px;padding:2px 6px;cursor:pointer;}
+.scene-empty-hint{font-size:12px;color:#688a41;text-align:center;padding:1rem 0.5rem;line-height:1.8;}
+
+.add-btn{width:100%;padding:0.9rem;background:rgba(255,255,255,0.5);border:1.5px dashed rgba(104,138,65,0.5);border-radius:12px;color:#688a41;font-size:14px;cursor:pointer;font-family:'Noto Serif SC',serif;margin-bottom:10px;}
+.add-btn:hover{border-color:rgba(104,138,65,0.6);}
+
+.person-card{background:rgba(255,255,255,0.72);border:1px solid rgba(104,138,65,0.35);border-radius:12px;padding:0.85rem 1rem;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+.person-avatar{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#a1ba76,#83a65b);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0;}
+.person-info{flex:1;min-width:0;}
+.person-name{font-size:15px;color:#22460f;}
+.person-role{font-size:12px;color:#688a41;margin-top:2px;}
+.person-del{color:#688a41;font-size:16px;padding:4px;cursor:pointer;}
+
+.hub-footer{padding:0.8rem 1.4rem calc(0.8rem + env(safe-area-inset-bottom,20px));flex-shrink:0;background:linear-gradient(180deg,transparent,rgba(184,216,160,0.5) 30%);}
+
+.section-hint{font-size:11px;color:#688a41;letter-spacing:1px;margin:1.2rem 0 0.6rem;padding-bottom:0.3rem;border-bottom:1px solid rgba(104,138,65,0.25);}
+.section-hint:first-child{margin-top:0;}
+.field{margin-bottom:1rem;}
+
+.avatar-upload-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:1.3rem;}
+.avatar-upload-circle{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,0.6);border:1.5px dashed rgba(104,138,65,0.55);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;position:relative;}
+.avatar-upload-circle:active{transform:scale(0.96);}
+.avatar-upload-circle span{font-size:26px;color:#688a41;font-weight:300;}
+.avatar-upload-circle img{width:100%;height:100%;object-fit:cover;}
+.avatar-upload-hint{font-size:11px;color:#688a41;margin-top:8px;letter-spacing:1px;}
+.field-label{font-size:13px;color:#436b29;margin-bottom:0.5rem;letter-spacing:1px;}
+.field-label .req{color:#688a41;}
+.field-input,.field-textarea{width:100%;background:rgba(255,255,255,0.75);border:1px solid rgba(104,138,65,0.4);border-radius:12px;padding:0.85rem 1rem;color:#22460f;font-family:'Noto Serif SC',serif;font-size:15px;outline:none;transition:border-color 0.2s;}
+.field-input:focus,.field-textarea:focus{border-color:rgba(104,138,65,0.7);}
+.field-input::placeholder,.field-textarea::placeholder{color:#a1ba76;}
+.field-textarea{min-height:80px;resize:none;line-height:1.7;}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin:-0.4rem 0 1rem;}
+.chip{font-size:12px;padding:5px 10px;border-radius:14px;border:1px solid rgba(104,138,65,0.4);background:rgba(255,255,255,0.6);color:#436b29;cursor:pointer;}
+.chip.on{background:#688a41;color:#fff;border-color:#688a41;}
+.assist-card{margin:0 0 1.2rem;padding:0.9rem 1rem;border-radius:14px;background:linear-gradient(135deg,rgba(104,138,65,0.16),rgba(161,186,118,0.22));border:1px solid rgba(104,138,65,0.35);cursor:pointer;}
+.assist-title{font-size:15px;color:#22460f;margin-bottom:4px;}
+.assist-sub{font-size:12px;color:#557a37;line-height:1.6;}
+.assist-mask{position:fixed;inset:0;background:rgba(20,35,10,0.35);z-index:999;display:none;align-items:flex-end;justify-content:center;}
+.assist-mask.open{display:flex;}
+.assist-panel{width:100%;max-width:560px;max-height:85vh;max-height:85dvh;background:#f6f8ef;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);}
+/* iPad 等宽屏：弹窗放在屏幕中间，不贴底（贴底时键盘会挡住下半部分） */
+@media (min-width:700px){
+  .assist-mask{align-items:center;padding:24px;}
+  .assist-panel{border-radius:20px;max-height:80vh;max-height:80dvh;padding-bottom:0;}
+}
+.assist-preview{background:rgba(255,255,255,0.75);border:1px solid rgba(104,138,65,0.25);border-radius:12px;padding:0.7rem 0.9rem;margin-bottom:0.6rem;}
+.assist-preview-k{font-size:12px;color:#688a41;margin-bottom:3px;}
+.assist-preview-v{white-space:pre-wrap;font-size:14px;color:#22460f;}
+.assist-head{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.2rem;color:#22460f;font-size:16px;border-bottom:1px solid rgba(104,138,65,0.2);}
+.assist-close{cursor:pointer;color:#688a41;padding:4px 8px;}
+.assist-body{overflow-y:auto;padding:1rem 1.2rem 1.4rem;color:#22460f;font-size:14px;line-height:1.7;}
+.assist-q{margin-bottom:1.1rem;}
+.assist-q-text{margin-bottom:0.5rem;}
+.assist-btn{width:100%;margin-top:0.6rem;padding:0.85rem;border:none;border-radius:12px;background:#688a41;color:#fff;font-size:15px;font-family:inherit;cursor:pointer;}
+.assist-btn.ghost{background:transparent;color:#688a41;border:1px solid rgba(104,138,65,0.5);}
+.assist-loading{text-align:center;color:#557a37;padding:2rem 0;}
+.field-filled{animation:fillGlow 2.4s ease;}
+@keyframes fillGlow{0%{border-color:#688a41;box-shadow:0 0 0 3px rgba(104,138,65,0.25);}100%{box-shadow:none;}}
+.field-half{display:flex;gap:10px;}
+.field-half .field{flex:1;}
+
+.gender-row{display:flex;gap:10px;}
+.gender-btn{flex:1;padding:0.85rem;text-align:center;background:rgba(255,255,255,0.75);border:1px solid rgba(104,138,65,0.4);border-radius:12px;color:#436b29;font-size:15px;cursor:pointer;transition:all 0.2s;font-family:'Noto Serif SC',serif;}
+.gender-btn.selected{background:rgba(104,138,65,0.2);border-color:#436b29;color:#22460f;}
+
+.tip{background:rgba(104,138,65,0.15);border-radius:10px;padding:0.8rem 1rem;font-size:12px;color:#436b29;line-height:1.7;margin-bottom:1.3rem;letter-spacing:0.5px;}
+
+.editor{position:fixed;inset:0;z-index:200;background:linear-gradient(180deg,#f3f6e2 0%,#e7eeca 25%,#d2deb2 55%,#a1ba76 80%,#688a41 100%);display:flex;flex-direction:column;transform:translateX(100%);transition:transform 0.4s;}
+.editor.open{transform:translateX(0);}
+.editor-head{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,44px) + 12px) 16px 12px;flex-shrink:0;}
+.editor-back{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.6);border:1px solid rgba(104,138,65,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#22460f;}
+.editor-back svg{width:20px;height:20px;}
+.editor-title{font-size:17px;color:#22460f;letter-spacing:2px;font-weight:600;}
+.editor-save{padding:6px 16px;background:linear-gradient(135deg,#688a41,#436b29);border:none;border-radius:10px;color:#fbfbf6;font-size:14px;cursor:pointer;font-family:'Noto Serif SC',serif;font-weight:600;}
+.editor-body{flex:1;overflow-y:auto;padding:0.5rem 1.4rem 2rem;}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(104,138,65,0.25);border-top-color:#688a41;animation:spin 0.9s linear infinite;margin:0 auto 1.4rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* 轻量提示条——不挡路，不打断操作，用来替代原来的全屏"正在生成"遮罩 */
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,20px) + 20px);transform:translateX(-50%) translateY(20px);max-width:88%;background:rgba(34,70,15,0.92);color:#fbfbf6;font-family:'Noto Serif SC',serif;font-size:13.5px;line-height:1.6;padding:0.85rem 1.2rem;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.25);z-index:500;opacity:0;pointer-events:none;transition:opacity 0.3s,transform 0.3s;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+<script src="js/lang/en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/chatApps.js"></script>
+<script src="js/tour.js"></script>
+<script src="js/notifTap.js"></script>
+<script src="js/membership.js"></script>
+<script>Membership.guard('basic');</script>
+</head>
+<body>
+
+<div class="toast" id="toastBar"></div>
+
+<div class="back-garden" onclick="goHomeFromScript()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+
+<div class="screen" id="screenCover">
+  <div class="cover">
+    <div class="cover-icon">📖</div>
+    <div class="cover-title" data-i18n>我的人生剧本</div>
+    <div class="cover-sub"><span data-i18n>在这里，你是自己人生的编剧</span><br><span data-i18n>设定你想要的一切</span><br><span data-i18n>然后，看它成真</span></div>
+    <button class="btn btn-start" onclick="goToHub()" data-i18n>开始创作</button>
+  </div>
+</div>
+
+<div class="screen" id="screenHub">
+  <div class="hub-head">
+    <div class="hub-title" data-i18n>我 的 剧 本</div>
+    <div class="hub-sub" data-i18n>点开每一个卡片，慢慢写，不用一次写完</div>
+  </div>
+
+  <div class="hub-body">
+    <div class="section-label" data-i18n>主角</div>
+    <div class="hero-card" onclick="openHeroEditor()">
+      <div class="hero-avatar" id="heroAvatar">?</div>
+      <div class="hero-info">
+        <div class="hero-name" id="heroNameDisplay" data-i18n>点击设定主角信息</div>
+        <div class="hero-progress" id="heroProgressDisplay" data-i18n>这是故事的开始</div>
+      </div>
+      <div class="hero-arrow">›</div>
+    </div>
+
+    <div class="section-label" data-i18n>场景与剧情</div>
+    <div id="sceneList"></div>
+    <div class="scene-empty-hint" id="sceneEmptyHint"><span data-i18n>还没有场景，点下面添加一个吧</span><br><span data-i18n>可以是事业、感情、健康，任何你想要的</span></div>
+    <button class="add-btn" onclick="openSceneEditor(-1)" data-i18n>＋ 添加一个场景</button>
+  </div>
+</div>
+
+<div class="screen" id="screenBuilding">
+  <div class="cover">
+    <div class="spin"></div>
+    <div class="cover-sub" id="buildingText" data-i18n>正在保存…</div>
+  </div>
+</div>
+
+<div class="editor" id="heroEditor">
+  <div class="editor-head">
+    <div class="editor-back" onclick="guardClose('heroEditor',closeHeroEditor)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="editor-title" data-i18n>主角档案</div>
+    <button class="editor-save" onclick="saveHeroEditor()" data-i18n>保存</button>
+  </div>
+  <div class="editor-body">
+    <div class="tip" data-i18n>这个故事的主角，就是你自己。写得越丰富，你的世界越真实——但不用一次写完，随时可以回来补充。</div>
+
+    <div class="avatar-upload-wrap">
+      <div class="avatar-upload-circle" id="hAvatarCircle" onclick="document.getElementById('hAvatarInput').click()">
+        <span id="hAvatarPlaceholder">＋</span>
+        <img id="hAvatarPreview" style="display:none;">
+      </div>
+      <div class="avatar-upload-hint" data-i18n>上传你的头像（可选）</div>
+      <input type="file" id="hAvatarInput" accept="image/*" style="display:none;">
+    </div>
+
+    <div class="section-hint" data-i18n>基础信息</div>
+    <div class="field">
+      <div class="field-label"><span data-i18n>名字</span> <span class="req">*</span></div>
+      <input type="text" class="field-input" id="h_name" data-i18n-placeholder placeholder="故事里，大家怎么称呼你">
+    </div>
+    <div class="field">
+      <div class="field-label"><span data-i18n>你认同的性别是？</span> <span class="req">*</span></div>
+      <input type="text" class="field-input" id="h_gender" data-i18n-placeholder placeholder="例如 女性、男性、非二元……">
+    </div>
+    <div class="field">
+      <div class="field-label" data-i18n>你希望别人怎么称呼你？</div>
+      <input type="text" class="field-input" id="h_pronouns" data-i18n-placeholder placeholder="可选，例如 她、他、TA；she/her、he/him、they/them">
+    </div>
+    <div class="field-half">
+      <div class="field"><div class="field-label" data-i18n>年龄</div><input type="text" class="field-input" id="h_age" data-i18n-placeholder placeholder="可选"></div>
+      <div class="field"><div class="field-label" data-i18n>星座 / 生日</div><input type="text" class="field-input" id="h_zodiac" data-i18n-placeholder placeholder="可选"></div>
+    </div>
+
+    <div class="section-hint" data-i18n>外在形象</div>
+    <div class="field"><div class="field-label" data-i18n>长相 / 外貌</div><textarea class="field-textarea" id="h_look" data-i18n-placeholder placeholder="你的容貌、气质…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>身材</div><input type="text" class="field-input" id="h_body" data-i18n-placeholder placeholder="可选"></div>
+    <div class="field"><div class="field-label" data-i18n>穿衣风格 / 气质</div><input type="text" class="field-input" id="h_style" data-i18n-placeholder placeholder="可选"></div>
+
+    <div class="section-hint" data-i18n>内在灵魂</div>
+    <div class="field"><div class="field-label" data-i18n>性格</div><textarea class="field-textarea" id="h_character" data-i18n-placeholder placeholder="你是一个怎样的人…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>价值观</div><textarea class="field-textarea" id="h_values" data-i18n-placeholder placeholder="你最看重什么…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>人生观</div><textarea class="field-textarea" id="h_life" data-i18n-placeholder placeholder="你如何看待人生…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>世界观</div><textarea class="field-textarea" id="h_world" data-i18n-placeholder placeholder="你如何看待这个世界…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>爱好 / 热情所在</div><input type="text" class="field-input" id="h_hobby" data-i18n-placeholder placeholder="可选"></div>
+    <div class="field"><div class="field-label" data-i18n>优点 / 天赋</div><input type="text" class="field-input" id="h_gift" data-i18n-placeholder placeholder="可选"></div>
+
+    <div class="section-hint" data-i18n>生活状态</div>
+    <div class="field"><div class="field-label" data-i18n>职业 / 身份</div><input type="text" class="field-input" id="h_job" data-i18n-placeholder placeholder="可选"></div>
+    <div class="field"><div class="field-label" data-i18n>居住地 / 生活环境</div><input type="text" class="field-input" id="h_home" data-i18n-placeholder placeholder="可选"></div>
+    <div class="field"><div class="field-label" data-i18n>生日</div><input type="date" class="field-input" id="h_birthday"></div>
+    <div class="field"><div class="field-label" data-i18n>我看得懂的语言</div>
+      <div class="chip-row" id="h_langs" style="margin:0;">
+        <span class="chip" data-lang="zh" onclick="this.classList.toggle('on')" data-i18n>中文</span>
+        <span class="chip" data-lang="en" onclick="this.classList.toggle('on')" data-i18n>英文</span>
+      </div>
+      <div style="font-size:12px;color:#8a9a6a;margin-top:0.4rem;" data-i18n>剧本里的人只会用你看得懂的语言联系你</div>
+    </div>
+
+    <div class="section-hint" data-i18n>背景故事</div>
+    <div class="field"><div class="field-label" data-i18n>成长背景 / 家庭</div><textarea class="field-textarea" id="h_background" data-i18n-placeholder placeholder="可选"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>重要经历</div><textarea class="field-textarea" id="h_experience" data-i18n-placeholder placeholder="可选"></textarea></div>
+
+    <div class="section-hint" data-i18n>内心深处</div>
+    <div class="field"><div class="field-label" data-i18n>最深的渴望</div><textarea class="field-textarea" id="h_desire" data-i18n-placeholder placeholder="你最想要的是什么…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>想要成为的样子</div><textarea class="field-textarea" id="h_become" data-i18n-placeholder placeholder="你渴望成为怎样的人…"></textarea></div>
+  </div>
+</div>
+
+<div class="editor" id="sceneEditor">
+  <div class="editor-head">
+    <div class="editor-back" onclick="guardClose('sceneEditor',closeSceneEditor)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="editor-title" data-i18n>编辑场景</div>
+    <div style="display:flex;gap:8px;">
+      <button class="editor-save" onclick="saveSceneOnly()" data-i18n>保存</button>
+      <button class="editor-save" style="background:linear-gradient(135deg,#c98a3a,#a8631f);" onclick="performScene()" data-i18n>剧本开演</button>
+    </div>
+  </div>
+  <div class="editor-body">
+    <div class="field"><div class="field-label"><span data-i18n>场景名称 / 主题</span> <span class="req">*</span></div><input type="text" class="field-input" id="s_name" data-i18n-placeholder placeholder="例：财富自由、甜蜜爱情、事业巅峰…"></div>
+    <div class="field"><div class="field-label" data-i18n>剧情</div><textarea class="field-textarea" id="s_plot" data-i18n-placeholder placeholder="这个场景里，发生着怎样的故事…" style="min-height:100px;"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>重点戏份</div><textarea class="field-textarea" id="s_highlight" data-i18n-placeholder placeholder="你最想要的关键情节、最想体验的高光时刻…" style="min-height:100px;"></textarea></div>
+
+    <div class="section-hint" data-i18n>出场人物</div>
+    <div id="personList"></div>
+    <button class="add-btn" onclick="openPersonEditor(-1)" data-i18n>＋ 添加一个人物</button>
+  </div>
+</div>
+
+<div class="editor" id="personEditor">
+  <div class="editor-head">
+    <div class="editor-back" onclick="guardClose('personEditor',closePersonEditor)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="editor-title" data-i18n>人物档案</div>
+    <button class="editor-save" onclick="savePerson()" data-i18n>保存</button>
+  </div>
+  <div class="editor-body">
+    <div class="avatar-upload-wrap">
+      <div class="avatar-upload-circle" id="pAvatarCircle" onclick="document.getElementById('pAvatarInput').click()">
+        <span id="pAvatarPlaceholder">＋</span>
+        <img id="pAvatarPreview" style="display:none;">
+      </div>
+      <div class="avatar-upload-hint" data-i18n>建议上传一张头像，让TA更真实</div>
+      <input type="file" id="pAvatarInput" accept="image/*" style="display:none;">
+    </div>
+    <div class="assist-card" onclick="openAssistant()">
+      <div class="assist-title" data-i18n>✨ 编剧助理</div>
+      <div class="assist-sub" data-i18n>随便写几句，比如"我男朋友Peter，对我很好"。剩下的我问你几个问题，帮你写成完整的人</div>
+    </div>
+    <div class="field"><div class="field-label"><span data-i18n>姓名 / 称呼</span> <span class="req">*</span></div><input type="text" class="field-input" id="p_name" data-i18n-placeholder placeholder="这个人叫什么"></div>
+    <div class="field"><div class="field-label" data-i18n>与主角的关系 / 戏份</div><input type="text" class="field-input" id="p_role" data-i18n-placeholder placeholder="例：男朋友、客户经理、老友…"></div>
+    <div class="field-half">
+      <div class="field"><div class="field-label" data-i18n>年龄</div><input type="text" class="field-input" id="p_age" data-i18n-placeholder placeholder="可选"></div>
+      <div class="field"><div class="field-label" data-i18n>性别</div><input type="text" class="field-input" id="p_gender" data-i18n-placeholder placeholder="可选"></div>
+    </div>
+    <div class="field"><div class="field-label" data-i18n>长相 / 外貌</div><textarea class="field-textarea" id="p_look" data-i18n-placeholder placeholder="TA长什么样…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>性格</div><textarea class="field-textarea" id="p_character" data-i18n-placeholder placeholder="TA是怎样的性格…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>价值观</div><textarea class="field-textarea" id="p_values" data-i18n-placeholder placeholder="TA看重什么…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>背景</div><textarea class="field-textarea" id="p_background" data-i18n-placeholder placeholder="TA的身份、经历、故事…"></textarea></div>
+    <div class="field-half">
+      <div class="field"><div class="field-label" data-i18n>生活在哪</div><input type="text" class="field-input" id="p_home" data-i18n-placeholder placeholder="例：渥太华、上海"></div>
+      <div class="field"><div class="field-label" data-i18n>文化背景</div><input type="text" class="field-input" id="p_culture" data-i18n-placeholder placeholder="例：国内长大的中国人"></div>
+    </div>
+    <div class="field"><div class="field-label" data-i18n>TA用什么语言联系你</div>
+      <select class="field-input" id="p_lang">
+        <option value="" data-i18n>自动（按TA的背景判断）</option>
+        <option value="zh" data-i18n>中文</option>
+        <option value="en" data-i18n>英文</option>
+        <option value="mixed" data-i18n>中英混合</option>
+      </select>
+    </div>
+    <div class="field"><div class="field-label" data-i18n>TA如何对待主角</div><textarea class="field-textarea" id="p_attitude" data-i18n-placeholder placeholder="在这个场景里，TA怎样对你说话、对你做事…"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>说话方式</div><textarea class="field-textarea" id="p_speaking" data-i18n-placeholder placeholder="TA发微信什么样：话多话少、温柔还是幽默、口头禅、会不会夹英文…（可留空，编剧助理会帮你写）"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>示范对话</div><textarea class="field-textarea" id="p_examples" style="min-height:160px;" data-i18n-placeholder placeholder="写几段你们的聊天，TA就会照这个口气跟你说话。例：&#10;我：睡不着&#10;Peter：咋啦 想我啦？&#10;Peter：我陪你聊到你困为止&#10;（可留空，编剧助理会帮你写）"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>思想来源 · 追加资料（可选）</div><textarea class="field-textarea" id="p_mind_add" style="min-height:100px;" data-i18n-placeholder placeholder="希望TA的想法和谈吐受谁影响？可以慢慢加，一行一个：&#10;· 写名字，比如某位经济学家、作家&#10;· 贴 YouTube 视频链接（有字幕的才能抓到）&#10;· 或直接粘贴文章、视频文字稿（不同内容之间空一行）"></textarea></div>
+    <button type="button" class="assist-btn ghost" id="mindBtn" onclick="distillMindSources()" style="margin:-0.4rem 0 0.6rem;" data-i18n>✨ 提炼并合并进摘要</button>
+    <div id="mindMsg" style="font-size:12px;color:#8a5a2b;line-height:1.6;margin-bottom:0.6rem;display:none;"></div>
+    <div class="field"><div class="field-label" data-i18n>思想摘要</div><textarea class="field-textarea" id="p_mind_notes" style="min-height:140px;" data-i18n-placeholder placeholder="点上面的按钮自动生成，也可以自己写或修改"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>已读资料（提炼过的会自动归档到这里）</div><textarea class="field-textarea" id="p_mind_src" style="min-height:70px;font-size:12px;opacity:0.85;" data-i18n-placeholder placeholder="还没有"></textarea></div>
+    <div class="field"><div class="field-label" data-i18n>TA用哪个 App 跟你聊天</div>
+      <select class="field-input" id="p_app" onchange="syncAppField()">
+        <option value="wechat" data-i18n>微信</option>
+        <option value="imessage">iMessage</option>
+        <option value="whatsapp">WhatsUp</option>
+      </select>
+    </div>
+    <div class="field-half">
+      <div class="field" id="p_wechat_field"><div class="field-label" id="p_wechat_label" data-i18n>微信号</div><input type="text" class="field-input" id="p_wechat" data-i18n-placeholder placeholder="可选，填了TA才能给你发微信"></div>
+      <div class="field"><div class="field-label" data-i18n>电话</div><input type="text" class="field-input" id="p_phone" data-i18n-placeholder placeholder="可选，填了TA才能给你发短信"></div>
+    </div>
+    <div class="field"><div class="field-label" data-i18n>邮箱</div><input type="text" class="field-input" id="p_email" data-i18n-placeholder placeholder="可选，填了TA才能给你发邮件"></div>
+  </div>
+</div>
+
+<div class="assist-mask" id="assistMask">
+  <div class="assist-panel">
+    <div class="assist-head"><span data-i18n>✨ 编剧助理</span><span class="assist-close" onclick="closeAssistant()">✕</span></div>
+    <div class="assist-body" id="assistBody"></div>
+  </div>
+</div>
+
+<script>
+let scriptData={ hero:{}, scenes:[] };
+let editingSceneIdx=-1;
+let editingPersonIdx=-1;
+let tempPersons=[];
+// 当前正在编辑的场景，如果是已经存过的场景，这里带着它的数据库 id——
+// "保存"和"剧本开演"都要靠这个 id 去更新这一条，而不是猜。
+let editingSceneId=null;
+
+async function hydrateFromExisting(){
+  let existing=null;
+  try{ existing = await loadScript(); }catch(e){ console.error('读取剧本失败',e); }
+  if(existing && existing.hero){
+    scriptData = { hero:existing.hero||{}, scenes:existing.scenes||[] };
+  }
+  renderHeroCard();
+  renderScenes();
+  // 先读完剧本再决定显示哪一页：写过剧本的直接进剧本大厅，从没写过的才显示"开始创作"
+  const hasScript = !!(scriptData.hero && scriptData.hero.name);
+  document.getElementById('screenHub').classList.add('active'); // 不再显示「开始创作」封面，直接进入剧本页（新手引导要指向这里的卡片和按钮）
+}
+
+// 轻量提示条：不切换screen、不挡路，用来在用户可以继续操作的同时
+// 告诉他们"收到了"或者"这场戏刚刚演完了"。duration=0 表示手动控制何时消失
+// （目前都是自动消失，先固定给一个默认时长）。
+let toastTimer=null;
+function showToast(text, durationMs){
+  const bar=document.getElementById('toastBar');
+  bar.textContent=text;
+  bar.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{ bar.classList.remove('show'); }, durationMs||3200);
+}
+
+function showBuildingScreen(text){
+  document.getElementById('buildingText').textContent=text;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screenBuilding').classList.add('active');
+}
+function hideBuildingScreen(){
+  document.getElementById('screenBuilding').classList.remove('active');
+  document.getElementById('screenHub').classList.add('active');
+}
+
+function goToHub(){
+  document.getElementById('screenCover').classList.remove('active');
+  document.getElementById('screenHub').classList.add('active');
+}
+
+function shake(el){ el.style.animation='shk 0.4s'; el.addEventListener('animationend',()=>el.style.animation='',{once:true}); }
+
+function countFilledHeroFields(){
+  const keys=['name','age','zodiac','look','body','style','character','values','lifeView','worldView','hobby','gift','job','home','background','experience','desire','become'];
+  const h=scriptData.hero||{};
+  let n=0;
+  keys.forEach(k=>{ if(h[k] && String(h[k]).trim()) n++; });
+  if(h.gender) n++;
+  return n;
+}
+
+function renderHeroCard(){
+  const h=scriptData.hero||{};
+  const nameEl=document.getElementById('heroNameDisplay');
+  const avatarEl=document.getElementById('heroAvatar');
+  const progEl=document.getElementById('heroProgressDisplay');
+  if(h.name){
+    nameEl.textContent=h.name;
+    nameEl.classList.remove('empty');
+    if(h.avatar){ avatarEl.innerHTML = `<img src="${h.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`; }
+    else { avatarEl.textContent=h.name[0]; }
+  } else {
+    nameEl.textContent=t('点击设定主角信息');
+    nameEl.classList.add('empty');
+    avatarEl.textContent='?';
+  }
+  const filled=countFilledHeroFields();
+  const total=19;
+  progEl.textContent = h.name ? t('已填写 {filled}/{total} 项',{filled,total}) : t('这是故事的开始');
+}
+
+let tempHeroAvatar = null; // 当前正在编辑的主角头像
+let tempHeroAvatarUpload = null; // 上传中的 Promise
+
+function openHeroEditor(){
+  const set=(id,val)=>{ document.getElementById(id).value = val || ''; };
+  const h=scriptData.hero||{};
+  set('h_name',h.name); set('h_age',h.age); set('h_zodiac',h.zodiac);
+  set('h_look',h.look); set('h_body',h.body); set('h_style',h.style);
+  set('h_character',h.character); set('h_values',h.values); set('h_life',h.lifeView); set('h_world',h.worldView);
+  set('h_hobby',h.hobby); set('h_gift',h.gift); set('h_job',h.job); set('h_home',h.home); set('h_birthday',h.birthday);
+  const langs=(h.languages&&h.languages.length)?h.languages:[(window.I18N&&I18N.lang)||'zh'];
+  document.querySelectorAll('#h_langs .chip').forEach(c=>c.classList.toggle('on', langs.includes(c.dataset.lang)));
+  set('h_background',h.background); set('h_experience',h.experience);
+  set('h_desire',h.desire); set('h_become',h.become);
+
+  tempHeroAvatar = h.avatar || null;
+  tempHeroAvatarUpload = null;
+  const hPreview=document.getElementById('hAvatarPreview'), hPlaceholder=document.getElementById('hAvatarPlaceholder');
+  if(tempHeroAvatar){ hPreview.src=tempHeroAvatar; hPreview.style.display='block'; hPlaceholder.style.display='none'; }
+  else { hPreview.style.display='none'; hPlaceholder.style.display='block'; }
+  document.getElementById('hAvatarInput').value = '';
+
+  // 以前存的是 female / male，显示成文字让用户自己改
+  const legacyGender = { female: t('女性'), male: t('男性') };
+  set('h_gender', legacyGender[h.gender] || h.gender || '');
+  set('h_pronouns', h.pronouns || '');
+  document.getElementById('heroEditor').classList.add('open');
+}
+function closeHeroEditor(){ document.getElementById('heroEditor').classList.remove('open'); }
+
+document.getElementById('hAvatarInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement('canvas');
+      const size = 240;
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2, sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      const hPreview=document.getElementById('hAvatarPreview'), hPlaceholder=document.getElementById('hAvatarPlaceholder');
+      hPreview.src = canvas.toDataURL('image/jpeg', 0.8);
+      hPreview.style.display='block'; hPlaceholder.style.display='none';
+      tempHeroAvatarUpload = new Promise((resolve) => {
+        canvas.toBlob(async (blob) => {
+          try {
+            const { data: { user } } = await supabase.auth.getUser();
+            const url = await uploadAvatarToStorage(blob, 'hero/' + user.id + '_' + Date.now() + '.jpg');
+            tempHeroAvatar = url;
+          } catch(err) {
+            alert(t('头像上传失败: ') + (err.message || String(err)));
+            tempHeroAvatar = canvas.toDataURL('image/jpeg', 0.8);
+          }
+          resolve();
+        }, 'image/jpeg', 0.8);
+      });
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+
+async function saveHeroEditor(){
+  const g=id=>document.getElementById(id).value;
+  const name=g('h_name').trim();
+  const gender=g('h_gender').trim();
+  if(!name){ shake(document.getElementById('h_name')); return; }
+  if(!gender){ shake(document.getElementById('h_gender')); return; }
+  if(tempHeroAvatarUpload) await tempHeroAvatarUpload;
+
+  const hero={
+    name, gender, pronouns:g('h_pronouns').trim(), avatar: tempHeroAvatar,
+    age:g('h_age'), zodiac:g('h_zodiac'),
+    look:g('h_look'), body:g('h_body'), style:g('h_style'),
+    character:g('h_character'), values:g('h_values'), lifeView:g('h_life'), worldView:g('h_world'),
+    hobby:g('h_hobby'), gift:g('h_gift'), job:g('h_job'), home:g('h_home'),
+    birthday:g('h_birthday'), languages:[...document.querySelectorAll('#h_langs .chip.on')].map(c=>c.dataset.lang),
+    background:g('h_background'), experience:g('h_experience'),
+    desire:g('h_desire'), become:g('h_become')
+  };
+  try{
+    await saveHero(hero);
+  }catch(err){
+    alert(t('保存失败，请重试：')+(err.message||err));
+    return;
+  }
+  scriptData.hero = hero;
+  renderHeroCard();
+  closeHeroEditor();
+}
+
+function renderScenes(){
+  const list=document.getElementById('sceneList');
+  const emptyHint=document.getElementById('sceneEmptyHint');
+  list.innerHTML='';
+  emptyHint.style.display = scriptData.scenes.length===0 ? 'block' : 'none';
+  scriptData.scenes.forEach((s,i)=>{
+    const card=document.createElement('div');
+    card.className='scene-card';
+    card.onclick=(e)=>{ if(e.target.classList.contains('scene-card-del'))return; openSceneEditor(i); };
+    const performedBadge = s.world_built_at
+      ? '<span class="scene-card-count" style="display:inline-block;margin-bottom:6px;margin-left:6px;background:rgba(201,138,58,0.18);color:#a8631f;">'+t('已开演')+'</span>'
+      : '';
+    card.innerHTML=`
+      <div class="scene-card-top">
+        <span class="scene-card-name">${s.name||t('未命名场景')}</span>
+        <span class="scene-card-del" onclick="delScene(${i})">✕</span>
+      </div>
+      <div class="scene-card-count" style="display:inline-block;margin-bottom:6px;">${t('{n} 位人物',{n:(s.persons||[]).length})}</div>${performedBadge}
+      <div class="scene-card-preview">${s.plot||s.highlight||t('点击编辑剧情与人物')}</div>
+    `;
+    list.appendChild(card);
+  });
+}
+function delScene(i){
+  event.stopPropagation();
+  const scene = scriptData.scenes[i];
+  if(!confirm(t('确定删除"{name}"吗？',{name:scene.name||t('这个场景')}))) return;
+  (async () => {
+    if(scene.id){
+      try{ await deleteScene(scene.id); }
+      catch(err){ alert(t('删除失败，请重试：')+(err.message||err)); return; }
+    }
+    scriptData.scenes.splice(i,1);
+    renderScenes();
+  })();
+}
+
+function openSceneEditor(idx){
+  editingSceneIdx=idx;
+  if(idx>=0){
+    const s=scriptData.scenes[idx];
+    editingSceneId = s.id || null;
+    document.getElementById('s_name').value=s.name||'';
+    document.getElementById('s_plot').value=s.plot||'';
+    document.getElementById('s_highlight').value=s.highlight||'';
+    tempPersons=JSON.parse(JSON.stringify(s.persons||[]));
+  } else {
+    editingSceneId = null;
+    document.getElementById('s_name').value='';
+    document.getElementById('s_plot').value='';
+    document.getElementById('s_highlight').value='';
+    tempPersons=[];
+  }
+  renderPersons();
+  document.getElementById('sceneEditor').classList.add('open');
+}
+function closeSceneEditor(){ document.getElementById('sceneEditor').classList.remove('open'); }
+
+function readSceneDraft(){
+  return {
+    id: editingSceneId,
+    name: document.getElementById('s_name').value.trim(),
+    plot: document.getElementById('s_plot').value,
+    highlight: document.getElementById('s_highlight').value,
+    persons: tempPersons
+  };
+}
+
+// "保存"——只把这一个场景写进数据库，不碰 AI，也不影响其他场景。
+async function saveSceneOnly(){
+  const draft = readSceneDraft();
+  if(!draft.name){ shake(document.getElementById('s_name')); return; }
+  const sortHint = editingSceneIdx>=0 ? editingSceneIdx : scriptData.scenes.length;
+  try{
+    const persisted = await persistScene(draft, sortHint);
+    if(editingSceneIdx>=0) scriptData.scenes[editingSceneIdx]=persisted;
+    else { scriptData.scenes.push(persisted); editingSceneIdx=scriptData.scenes.length-1; }
+    editingSceneId = persisted.id;
+    renderScenes();
+    closeSceneEditor();
+  }catch(err){
+    alert(t('保存失败，请重试：')+(err.message||err));
+  }
+}
+
+// "剧本开演"——先按"保存"同样的方式存一遍这场戏的最新内容，
+// 再把这一个场景交给 AI 去生成消息、关系。只处理这一个场景，
+// 不会牵动其他场景。
+//
+// 这一步不再用全屏"正在生成"遮罩挡住用户——点了开演之后立刻回到
+// 剧本大厅，用户可以继续编辑别的场景、改主角设定，不用干等着。
+// AI 生成这一步仍然在后台真实运行完（同一个页面里，没有跳转/刷新，
+// 所以请求不会被打断），跑完之后用一条不打断操作的小提示条告知结果。
+async function performScene(){
+  const draft = readSceneDraft();
+  if(!draft.name){ shake(document.getElementById('s_name')); return; }
+  if(draft.persons.length===0){
+    alert(t('这个场景还没有人物，至少加一个才能开演'));
+    return;
+  }
+
+  const sortHint = editingSceneIdx>=0 ? editingSceneIdx : scriptData.scenes.length;
+  let persisted;
+  try{
+    persisted = await persistScene(draft, sortHint);
+    if(editingSceneIdx>=0) scriptData.scenes[editingSceneIdx]=persisted;
+    else { scriptData.scenes.push(persisted); editingSceneIdx=scriptData.scenes.length-1; }
+    editingSceneId = persisted.id;
+    renderScenes();
+  }catch(err){
+    alert(t('保存失败，请重试：')+(err.message||err));
+    return;
+  }
+
+  closeSceneEditor();
+  // 开演需要能开演场景的会员，且已开演的场景数没超过档位上限；内容已经保存好，不满足就弹收费墙，开通后接着开演
+  if(window.Membership){
+    const st = await Membership.status(true);
+    if(!st.hasScenes){
+      Membership.openPaywall({ reason:'perform', onSuccess:()=>startPerform(persisted) });
+      return;
+    }
+    const built = scriptData.scenes.filter(s => s.world_built_at && s.id !== persisted.id).length;
+    if(!persisted.world_built_at && built >= st.sceneLimit){
+      Membership.openPaywall({ reason:'scene_limit', onSuccess:()=>startPerform(persisted) });
+      return;
+    }
+  }
+  startPerform(persisted);
+}
+
+// 正在开演的场景，防止连点重复开演
+const performingIds = new Set();
+function startPerform(persisted){
+  const sceneName = persisted.name || t('这场戏');
+  if(performingIds.has(persisted.id)){ showToast(t('"{name}"正在彩排中，完成后会通知你',{name:sceneName})); return; }
+  performingIds.add(persisted.id);
+  showToast(t('已收到，"{name}"正在彩排中…完成后会通知你',{name:sceneName}));
+
+  // 不 await 挡住界面——这里仍然是同一个async函数在后台运行，
+  // 只是不再阻塞用户接下来的操作。只要不整页跳转/刷新，这次请求
+  // 会正常跑完。
+  buildWorld(persisted.id).then(async (result) => {
+    if(!result.success){
+      const detail = result.error && result.error.detail;
+      const detailText = typeof detail === 'string' ? detail : (detail ? JSON.stringify(detail) : '');
+      if(/SCENE_LIMIT/.test(detailText)){ Membership.openPaywall({ reason:'scene_limit' }); return; }
+      if(/MEMBERSHIP_REQUIRED/.test(detailText)){ Membership.openPaywall({ reason:'perform' }); return; }
+      if(/ALREADY_RUNNING/.test(detailText)){ showToast(t('"{name}"正在彩排中，完成后会通知你',{name:sceneName})); return; }
+      // 不把后台的错误代码直接给用户看，只记在控制台
+      console.warn('perform failed', detailText || result.error);
+      showToast(t('"{name}"这次没能开演，请稍后再试',{name:sceneName}), 4500);
+      return;
+    }
+    if(result.data && result.data.no_new_content){
+      showToast(t('改动已保存，之后的消息会按新剧本来。"{name}"里没有新人物，不用重新开演。',{name:sceneName}), 4500);
+      return;
+    }
+    showToast(t('"{name}"演完了，去看看消息吧',{name:sceneName}));
+    // 开演生成的第一批消息马上排上推送（不用等用户进剧院）
+    import('./js/services/notificationSync.js')
+      .then((ns) => ns.syncNotifications({ requestPermission: true }))
+      .catch((e) => console.warn('推送同步失败', e));
+    await hydrateFromExisting();
+  }).catch((err) => {
+    console.warn('perform failed', err);
+    showToast(t('"{name}"这次没能开演，请稍后再试',{name:sceneName}), 4500);
+  }).finally(() => { performingIds.delete(persisted.id); });
+}
+
+function renderPersons(){
+  const list=document.getElementById('personList');
+  list.innerHTML='';
+  tempPersons.forEach((p,i)=>{
+    const card=document.createElement('div');
+    card.className='person-card';
+    card.onclick=(e)=>{ if(e.target.classList.contains('person-del'))return; openPersonEditor(i); };
+    const avatarInner = p.avatar ? `<img src="${p.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;">` : (p.name||'?')[0];
+    card.innerHTML=`
+      <div class="person-avatar">${avatarInner}</div>
+      <div class="person-info"><div class="person-name">${p.name||t('未命名')}</div><div class="person-role">${p.role||t('点击编辑档案')}</div></div>
+      <span class="person-del" onclick="delPerson(${i})">✕</span>
+    `;
+    list.appendChild(card);
+  });
+}
+function delPerson(i){ event.stopPropagation(); tempPersons.splice(i,1); renderPersons(); }
+
+let tempPersonAvatar = null; // 当前正在编辑的人物头像（Storage 链接，失败时退回 base64）
+let tempPersonAvatarUpload = null; // 上传中的 Promise，保存前要等它完成
+
+function openPersonEditor(idx){
+  editingPersonIdx=idx;
+  tempPersonAvatarUpload=null;
+  const g=id=>document.getElementById(id);
+  const preview=g('pAvatarPreview'), placeholder=g('pAvatarPlaceholder');
+  if(idx>=0){
+    const p=tempPersons[idx];
+    g('p_name').value=p.name||'';g('p_role').value=p.role||'';g('p_age').value=p.age||'';g('p_gender').value=p.gender||'';
+    g('p_look').value=p.look||'';g('p_character').value=p.character||'';g('p_values').value=p.values||'';
+    g('p_background').value=p.background||'';g('p_attitude').value=p.attitude||'';
+    g('p_home').value=p.home||'';g('p_culture').value=p.culture||'';g('p_speaking').value=p.speaking_style||'';g('p_examples').value=p.example_dialogues||'';g('p_mind_src').value=p.mind_sources||'';g('p_mind_notes').value=p.mind_notes||'';g('p_mind_add').value='';g('p_lang').value=p.language_override||'';
+    g('p_wechat').value=p.wechat||'';g('p_phone').value=p.phone||'';g('p_email').value=p.email||'';
+    g('p_app').value=p.chat_app||ChatApps.defaultApp();
+    tempPersonAvatar = p.avatar || null;
+  } else {
+    ['p_name','p_role','p_age','p_gender','p_look','p_character','p_values','p_background','p_attitude','p_home','p_culture','p_speaking','p_examples','p_mind_src','p_mind_notes','p_mind_add','p_wechat','p_phone','p_email','p_lang'].forEach(k=>g(k).value='');
+    g('p_app').value=ChatApps.defaultApp();
+    tempPersonAvatar = null;
+  }
+  renderCultureChips();
+  syncAppField();
+  document.getElementById('mindMsg').style.display='none';
+  if(tempPersonAvatar){ preview.src=tempPersonAvatar; preview.style.display='block'; placeholder.style.display='none'; }
+  else { preview.style.display='none'; placeholder.style.display='block'; }
+  g('pAvatarInput').value = '';
+  document.getElementById('personEditor').classList.add('open');
+}
+// 聊天账号这一栏跟着选的 App 变：微信号 / WhatsApp 号码 / 手机号或 Apple ID
+// （都存在 contact_handles.wechat 这一栏——后台把它当"聊天 App 账号"用）
+function syncAppField(){
+  const app = document.getElementById('p_app').value;
+  const label = document.getElementById('p_wechat_label');
+  const inp = document.getElementById('p_wechat');
+  if(!inp.dataset.wxPh) inp.dataset.wxPh = inp.placeholder;
+  label.textContent = app === 'whatsapp' ? t('WhatsApp 号码') : app === 'imessage' ? t('手机号或 Apple ID') : t('微信号');
+  inp.placeholder = app === 'wechat' ? inp.dataset.wxPh : t('可选，不填就用电话号码');
+}
+function closePersonEditor(){ document.getElementById('personEditor').classList.remove('open'); }
+
+document.getElementById('pAvatarInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if(!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = document.createElement('canvas');
+      const size = 240;
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2, sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      const preview=document.getElementById('pAvatarPreview'), placeholder=document.getElementById('pAvatarPlaceholder');
+      preview.src = canvas.toDataURL('image/jpeg', 0.8);
+      preview.style.display='block'; placeholder.style.display='none';
+      tempPersonAvatarUpload = new Promise((resolve) => {
+        canvas.toBlob(async (blob) => {
+          try {
+            const { data: { user } } = await supabase.auth.getUser();
+            const path = 'person/' + user.id + '_' + Date.now() + '.jpg';
+            const url = await uploadAvatarToStorage(blob, path);
+            tempPersonAvatar = url;
+          } catch(err) {
+            console.error('头像上传失败', err);
+            tempPersonAvatar = canvas.toDataURL('image/jpeg', 0.8);
+          }
+          resolve();
+        }, 'image/jpeg', 0.8);
+      });
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+async function savePerson(){
+  const g=id=>document.getElementById(id).value;
+  const name=g('p_name').trim();
+  if(!name){ shake(document.getElementById('p_name')); return; }
+  if(g('p_mind_add').trim()){
+    if(confirm(t('"追加资料"还没提炼，现在提炼并合并进思想摘要吗？\n\n点"取消"会直接保存，追加的资料不会生效'))){
+      const ok = await distillMindSources();
+      if(!ok) return;
+    }
+  }
+  if(tempPersonAvatarUpload){ await tempPersonAvatarUpload; tempPersonAvatarUpload=null; }
+  if(!tempPersonAvatar){
+    const skip = confirm(t('"{name}"还没有上传头像，要不要先传一张？\n\n点"取消"回去传照片，点"确定"先不传',{name}));
+    if(skip===false) return; // 用户选"取消" -> 留在编辑器里传照片
+  }
+  const person={ name, role:g('p_role'), age:g('p_age'), gender:g('p_gender'), look:g('p_look'), character:g('p_character'), values:g('p_values'), background:g('p_background'), attitude:g('p_attitude'), home:g('p_home'), culture:g('p_culture'), speaking_style:g('p_speaking'), example_dialogues:g('p_examples'), mind_sources:g('p_mind_src'), mind_notes:g('p_mind_notes'), avatar: tempPersonAvatar, wechat:g('p_wechat'), phone:g('p_phone'), email:g('p_email'), language_override:g('p_lang'), chat_app:g('p_app') };
+  // 聊天消息在后台统一走"聊天账号"这一栏：选 iMessage / WhatsUp 时没填账号，就用电话（再没有就用名字），TA才能在那个 App 里找你
+  if(person.chat_app !== 'wechat' && !String(person.wechat||'').trim()) person.wechat = (person.phone||'').trim() || name;
+  // 编辑已有人物时保留数据库 id，否则保存场景时会被当成新人物再建一个（之前出现 7 个 Peter 的原因）
+  if(editingPersonIdx>=0){
+    const old=tempPersons[editingPersonIdx]||{};
+    if(old.id) person.id=old.id;
+    if(old.world_built_at) person.world_built_at=old.world_built_at;
+    tempPersons[editingPersonIdx]=person;
+  }
+  else tempPersons.push(person);
+  renderPersons();
+  closePersonEditor();
+}
+
+// 文化背景：只留输入框，不再给预设选项
+function renderCultureChips(){}
+
+// ================= 思想来源 =================
+async function distillMindSources(){
+  const addEl=document.getElementById('p_mind_add'); const add=addEl.value.trim();
+  const btn=document.getElementById('mindBtn'); const msg=document.getElementById('mindMsg');
+  const notes=document.getElementById('p_mind_notes'); const archive=document.getElementById('p_mind_src');
+  if(!add){ shake(addEl); return false; }
+  btn.disabled=true; btn.textContent=t('正在搜索和提炼…（约 1 分钟）'); msg.style.display='none';
+  try{
+    const { data, error } = await supabase.functions.invoke('script-assistant',{ body:{ mode:'mind', sources:add, existing_notes:notes.value.trim(), person:currentPersonDraft() } });
+    if(error){
+      if(await isFreeLimit(error)){ msg.textContent=t('今天的 3 次免费编剧助理已经用完了。明天再来，或者开通会员无限使用。'); msg.style.display='block'; return false; }
+      throw error;
+    }
+    if(data && data.error) throw new Error(data.error);
+    const failed=(data.failed||[]);
+    if(data.mind_notes){
+      notes.value=data.mind_notes;
+      notes.classList.remove('field-filled'); void notes.offsetWidth; notes.classList.add('field-filled');
+      // 处理成功的资料归档，没抓到字幕的链接留在追加框里
+      const done=add.split('\n').filter(l=>!failed.includes(l.trim())).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+      if(done) archive.value=(archive.value.trim()?archive.value.trim()+'\n\n':'')+done;
+      addEl.value=failed.join('\n');
+    }
+    if(failed.length || !data.mind_notes){
+      msg.innerHTML=(data.mind_notes?'':t('没有提炼出内容。'))+(failed.length?t('这些链接没抓到字幕，还留在追加框里，可以换成文字稿再提炼：')+'<br>'+failed.map(escHtml).join('<br>'):'');
+      msg.style.display='block';
+    }
+    return !!data.mind_notes;
+  }catch(e){
+    console.error(e); msg.textContent=t('提炼失败了，稍后再试试'); msg.style.display='block';
+    return false;
+  }finally{
+    btn.disabled=false; btn.textContent=t('✨ 提炼并合并进摘要');
+  }
+}
+
+// ================= 编剧助理 =================
+const ASSIST_FIELDS={character:'p_character',background:'p_background',home:'p_home',culture:'p_culture',speaking_style:'p_speaking',example_dialogues:'p_examples'};
+let assistQuestions=[]; let assistBackup=null;
+function currentPersonDraft(){
+  const g=id=>document.getElementById(id).value.trim();
+  return { name:g('p_name'), role:g('p_role'), age:g('p_age'), gender:g('p_gender'), look:g('p_look'), character:g('p_character'),
+    values:g('p_values'), background:g('p_background'), attitude:g('p_attitude'), home:g('p_home'), culture:g('p_culture'),
+    speaking_style:g('p_speaking'), example_dialogues:g('p_examples') };
+}
+function assistSet(html){ document.getElementById('assistBody').innerHTML=html; }
+function closeAssistant(){ document.getElementById('assistMask').classList.remove('open'); }
+function escHtml(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// 编剧助理只给会员用（不限次数）：非会员后台返回 429 FREE_LIMIT
+async function isFreeLimit(error){
+  try{ const b = await error.context.json(); return !!(b && b.error==='FREE_LIMIT'); }catch(e){ return false; }
+}
+function assistLimitHtml(){
+  return '<div class="assist-loading">'+t('编剧助理是会员功能，开通会员后可以不限次数使用。')+'</div>'
+    +'<button class="assist-btn" onclick="closeAssistant();Membership.openPaywall({reason:\'feature\'})">'+t('开通会员')+'</button>'
+    +'<button class="assist-btn ghost" onclick="closeAssistant()">'+t('关闭')+'</button>';
+}
+async function callAssistant(payload){
+  const { data, error } = await supabase.functions.invoke('script-assistant',{ body: payload });
+  if(error){ if(await isFreeLimit(error)) throw new Error('FREE_LIMIT'); throw error; }
+  if(data && data.error) throw new Error(data.error);
+  return data;
+}
+async function openAssistant(){
+  const draft=currentPersonDraft();
+  if(!draft.name && !draft.role && !draft.character && !draft.background){
+    shake(document.getElementById('p_name')); return;
+  }
+  document.getElementById('assistMask').classList.add('open');
+  assistSet('<div class="assist-loading">'+t('正在读你写的人物…')+'</div>');
+  try{
+    const res=await callAssistant({ mode:'ask', person:draft });
+    assistQuestions=(res && res.questions)||[];
+    if(assistQuestions.length===0){ return composeAssist([]); }
+    let html='<div style="margin-bottom:1rem;color:#557a37;">'+t('问你几个小问题，选一个或者自己写都行：')+'</div>';
+    assistQuestions.forEach((q,i)=>{
+      html+='<div class="assist-q"><div class="assist-q-text">'+escHtml(q.question)+'</div><div class="chip-row" style="margin:0 0 0.5rem;">';
+      (q.options||[]).forEach((o,j)=>{ html+='<span class="chip" data-q="'+i+'" data-o="'+j+'" onclick="pickAssistOption('+i+','+j+')">'+escHtml(o)+'</span>'; });
+      html+='</div><input class="field-input" id="aq_'+i+'" placeholder="'+t('或者自己写…')+'" style="font-size:14px;padding:0.6rem 0.8rem;"></div>';
+    });
+    html+='<button class="assist-btn" onclick="submitAssistAnswers()">'+t('帮我整理成完整的人')+'</button>';
+    assistSet(html);
+  }catch(e){
+    if(e && e.message==='FREE_LIMIT'){ assistSet(assistLimitHtml()); return; }
+    console.error(e); assistSet('<div class="assist-loading">'+t('编剧助理暂时连不上，稍后再试试')+'</div><button class="assist-btn ghost" onclick="closeAssistant()">'+t('关闭')+'</button>');
+  }
+}
+function pickAssistOption(i,j){
+  document.getElementById('aq_'+i).value=assistQuestions[i].options[j];
+  document.querySelectorAll('.chip[data-q="'+i+'"]').forEach(c=>c.classList.toggle('on', c.dataset.o==String(j)));
+}
+function submitAssistAnswers(){
+  const answers=assistQuestions.map((q,i)=>({ question:q.question, answer:document.getElementById('aq_'+i).value.trim() })).filter(a=>a.answer);
+  composeAssist(answers);
+}
+async function composeAssist(answers){
+  assistSet('<div class="assist-loading">'+t('正在把TA写成一个完整的人…')+'<br>'+t('大概需要半分钟')+'</div>');
+  try{
+    const res=await callAssistant({ mode:'compose', person:currentPersonDraft(), answers });
+    // 先在弹窗里给用户看写了什么，点「用这个」才填进表单
+    assistDraft = { res, answers };
+    const labels = { character:t('性格'), background:t('背景'), home:t('生活在哪'), culture:t('文化背景'), speaking_style:t('说话方式'), example_dialogues:t('示范对话') };
+    let html = '<div style="margin-bottom:0.8rem;">'+escHtml(res.summary||t('我把TA整理好了。'))+'</div>';
+    Object.keys(ASSIST_FIELDS).forEach(k=>{
+      if(res[k]) html += '<div class="assist-preview"><div class="assist-preview-k">'+escHtml(labels[k]||k)+'</div><div class="assist-preview-v">'+escHtml(res[k])+'</div></div>';
+    });
+    html += '<div style="color:#557a37;font-size:13px;margin:0.4rem 0 0.2rem;">'+t('用了之后，还可以在表单里接着改，满意了再点保存。')+'</div>'
+      +'<button class="assist-btn" onclick="applyAssist()">'+t('用这个')+'</button>'
+      +'<button class="assist-btn ghost" onclick="composeAssist(assistDraft.answers)">'+t('重新写')+'</button>'
+      +'<button class="assist-btn ghost" onclick="closeAssistant()">'+t('不要了')+'</button>';
+    assistSet(html);
+  }catch(e){
+    if(e && e.message==='FREE_LIMIT'){ assistSet(assistLimitHtml()); return; }
+    console.error(e); assistSet('<div class="assist-loading">'+t('整理失败了，稍后再试试')+'</div><button class="assist-btn ghost" onclick="closeAssistant()">'+t('关闭')+'</button>');
+  }
+}
+let assistDraft = null;
+function applyAssist(){
+  if(!assistDraft) return closeAssistant();
+  const res = assistDraft.res;
+  assistBackup={};
+  Object.entries(ASSIST_FIELDS).forEach(([k,id])=>{
+    const el=document.getElementById(id); assistBackup[id]=el.value;
+    if(res[k]){ el.value=res[k]; el.classList.remove('field-filled'); void el.offsetWidth; el.classList.add('field-filled'); }
+  });
+  assistDraft = null;
+  closeAssistant();
+}
+function undoAssist(){
+  if(assistBackup){ Object.entries(assistBackup).forEach(([id,v])=>{ document.getElementById(id).value=v; }); }
+  renderCultureChips(); closeAssistant();
+}
+
+const st=document.createElement('style');
+st.textContent='@keyframes shk{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}';
+document.head.appendChild(st);
+
+let requireUser, loadScript, saveHero, persistScene, deleteScene, buildWorld, clearIdempotencyKey, supabase;
+
+async function uploadAvatarToStorage(blob, path) {
+  const { data, error } = await supabase.storage.from('avatars').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+  if (error) throw error;
+  const { data: { publicUrl } } = supabase.storage.from('avatars').getPublicUrl(path);
+  return publicUrl;
+}
+
+(async function initModules(){
+  ({ requireUser } = await import('./js/services/authService.js'));
+  ({ loadScript, saveHero, persistScene, deleteScene } = await import('./js/services/scriptService.js'));
+  ({ buildWorld, clearIdempotencyKey } = await import('./js/services/worldService.js'));
+  ({ supabase } = await import('./js/supabaseClient.js'));
+
+  const user = await requireUser();
+  if(!user) return; // requireUser 内部已跳转登录页
+
+  await hydrateFromExisting();
+})();
+
+// ================= 未保存提醒 =================
+// 打开编辑页时记下当时的内容；点返回时如果内容变了（没点保存）才提醒。
+// 点"保存"成功后编辑页会直接关闭，不会提醒。
+const editorSnaps={};
+function edSnap(id){
+  const el=document.getElementById(id);
+  const vals=[...el.querySelectorAll('input:not([type=file]),textarea,select')].map(x=>x.value);
+  const on=[...el.querySelectorAll('.chip.on,.selected')].map(x=>x.textContent);
+  let extra='';
+  if(id==='sceneEditor') extra=JSON.stringify(tempPersons||[]);
+  if(id==='heroEditor') extra=String(tempHeroAvatar||'');
+  if(id==='personEditor') extra=String(tempPersonAvatar||'');
+  return JSON.stringify([vals,on,extra]);
+}
+function edDirty(id){ return editorSnaps[id]!==undefined && edSnap(id)!==editorSnaps[id]; }
+[['heroEditor','openHeroEditor'],['sceneEditor','openSceneEditor'],['personEditor','openPersonEditor']].forEach(([id,name])=>{
+  const orig=window[name];
+  window[name]=function(...a){ const r=orig.apply(this,a); editorSnaps[id]=edSnap(id); return r; };
+});
+function guardClose(id,closeFn){
+  if(edDirty(id) && !confirm(t('还没保存，确定返回吗？修改的内容会丢失。'))) return;
+  closeFn();
+}
+function goHomeFromScript(){
+  const dirty=['personEditor','sceneEditor','heroEditor'].some(id=>document.getElementById(id).classList.contains('open') && edDirty(id));
+  if(dirty && !confirm(t('还没保存，确定离开吗？修改的内容会丢失。'))) return;
+  window.location.href='index.html';
+}
+</script>
+
+<script>
+window.addEventListener('load', () => setTimeout(() => window.Tour && Tour.intro('intro_script', {"icon": "📜", "title": "人生剧本", "paras": ["在这里写下你理想的人生：你是谁、住在哪里、身边有谁。每个「场景」是你生活的一个部分，比如爱情、事业、家人。", {"em": "写得越详细，生成的世界就越真实。"}, "人生剧本和终点剧院是连在一起的：写好后点「剧本开演」，剧本里的每个人都会走进终点剧院，以对待「理想中的你」的态度来和你相处。", "改了已经开演的人物或场景，点「保存」就会生效，之后的消息都会按新剧本来，不用重新开演。新建了场景或加了新人物，保存后再点「剧本开演」，只会给新的人和事生成内容。"]}, [{"el": ".hero-card", "text": "先从主角开始：写下理想中的你。"}, {"el": "button.add-btn[onclick^=\"openSceneEditor\"]", "text": "再添加场景，比如爱情、事业、家人，写下这部分生活的样子和里面的人。"}]), 700));
+</script>
+</body>
+</html>
